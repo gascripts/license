@@ -1,0 +1,54 @@
+{
+  "id": "/?source=pwa",
+  "name": "IAM POS - ระบบจัดการร้าน & สั่งออนไลน์",
+  "short_name": "IAM POS",
+  "description": "ระบบขายหน้าร้าน ชา กาแฟ คาเฟ่ & หน้าจอสั่งเครื่องดื่มออนไลน์สำหรับลูกค้า",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#0B0D13",
+  "theme_color": "#0B0D13",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["business", "food", "productivity", "shopping"],
+  "shortcuts": [
+    {
+      "name": "หน้าแคชเชียร์ POS",
+      "short_name": "POS",
+      "url": "/?mode=pos",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "จอหลังร้าน KDS",
+      "short_name": "KDS",
+      "url": "/?mode=kitchen",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "เมนูลูกค้าสั่งซื้อ",
+      "short_name": "Order",
+      "url": "/?store=neonboba&table=01",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,600 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+@layer base {
+  /* ☀️ Minimal White */
+  html[data-theme="light"], body[data-theme="light"], [data-theme="light"] {
+    --bg-main: #F8FAFC;
+    --bg-header: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #F1F5F9;
+    --border-subtle: #E2E8F0;
+    --border-active: #CBD5E1;
+    --text-primary: #0F172A;
+    --text-secondary: #64748B;
+    --accent-color: #F59E0B;
+    color-scheme: light;
+  }
+
+  /* 🌙 Onyx Dark (Default) */
+  :root, html[data-theme="dark"], body[data-theme="dark"], [data-theme="dark"] {
+    --bg-main: #0B0D13;
+    --bg-header: #131722;
+    --bg-surface: #131722;
+    --bg-card: #161B28;
+    --bg-card-hover: #1D2334;
+    --border-subtle: #242B3D;
+    --border-active: #3D4863;
+    --text-primary: #F3F4F6;
+    --text-secondary: #9CA3AF;
+    --accent-color: #F59E0B;
+    color-scheme: dark;
+  }
+
+  /* 🍵 Pastel Matcha & Sage */
+  html[data-theme="pastel-matcha"], body[data-theme="pastel-matcha"], [data-theme="pastel-matcha"] {
+    --bg-main: #EBF5EF;
+    --bg-header: #DDF0E4;
+    --bg-surface: #F5FAF7;
+    --bg-card: #F4F9F6;
+    --bg-card-hover: #E3F2E9;
+    --border-subtle: #C3E5D0;
+    --border-active: #8FD1A6;
+    --text-primary: #123824;
+    --text-secondary: #3D6A50;
+    --accent-color: #059669;
+    color-scheme: light;
+  }
+
+  /* 🌸 Pastel Sakura & Peach */
+  html[data-theme="pastel-peach"], body[data-theme="pastel-peach"], [data-theme="pastel-peach"] {
+    --bg-main: #FEECEE;
+    --bg-header: #FEDCE0;
+    --bg-surface: #FFF5F6;
+    --bg-card: #FFF5F6;
+    --bg-card-hover: #FDD7DC;
+    --border-subtle: #FBC5CD;
+    --border-active: #F89CA7;
+    --text-primary: #45121A;
+    --text-secondary: #7F3742;
+    --accent-color: #E11D48;
+    color-scheme: light;
+  }
+
+  /* 🧋 Pastel Milk Tea & Warm Caramel */
+  html[data-theme="pastel-milktea"], body[data-theme="pastel-milktea"], [data-theme="pastel-milktea"] {
+    --bg-main: #F5EDE1;
+    --bg-header: #EEDFCB;
+    --bg-surface: #FAF5ED;
+    --bg-card: #FAF5ED;
+    --bg-card-hover: #E8D5BC;
+    --border-subtle: #DCC3A3;
+    --border-active: #C19E75;
+    --text-primary: #38200F;
+    --text-secondary: #6F4E34;
+    --accent-color: #D97706;
+    color-scheme: light;
+  }
+
+  /* 🫐 Pastel Taro & Lavender */
+  html[data-theme="pastel-taro"], body[data-theme="pastel-taro"], [data-theme="pastel-taro"] {
+    --bg-main: #F3EBFC;
+    --bg-header: #E9DCF8;
+    --bg-surface: #FAF5FE;
+    --bg-card: #FAF5FE;
+    --bg-card-hover: #E2CEF7;
+    --border-subtle: #D5B8F6;
+    --border-active: #B586EF;
+    --text-primary: #28114E;
+    --text-secondary: #5B3F8A;
+    --accent-color: #7C3AED;
+    color-scheme: light;
+  }
+
+  /* 🌊 Pastel Sky & Mint */
+  html[data-theme="pastel-ocean"], body[data-theme="pastel-ocean"], [data-theme="pastel-ocean"] {
+    --bg-main: #E5F3FD;
+    --bg-header: #D3EAFB;
+    --bg-surface: #F2F8FE;
+    --bg-card: #F2F8FE;
+    --bg-card-hover: #C5E3F9;
+    --border-subtle: #ADD6F7;
+    --border-active: #6CB4EF;
+    --text-primary: #073856;
+    --text-secondary: #276288;
+    --accent-color: #0284C7;
+    color-scheme: light;
+  }
+
+  * {
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  html, body, #root {
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background-color: var(--accent-color);
+    color: #FFFFFF;
+  }
+
+  input, textarea, select {
+    caret-color: var(--accent-color);
+    user-select: text !important;
+    -webkit-user-select: text !important;
+  }
+
+  /* Custom Slim POS Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+  }
+  html.dark ::-webkit-scrollbar-thumb {
+    background: #252D3F;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+  }
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background: #3B4764;
+  }
+
+  /* Tabular Numerals for Prices & Totals */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+/* Dynamic Themed Background & Border Utilities */
+.theme-bg-main {
+  background-color: var(--bg-main) !important;
+}
+
+.theme-bg-header {
+  background-color: var(--bg-header) !important;
+}
+
+.theme-bg-surface {
+  background-color: var(--bg-surface) !important;
+}
+
+.theme-bg-card {
+  background-color: var(--bg-card) !important;
+}
+
+.theme-border {
+  border-color: var(--border-subtle) !important;
+}
+
+.theme-text-primary {
+  color: var(--text-primary) !important;
+}
+
+.theme-text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+/* Tactile button animations */
+.active-press {
+  transition: transform 0.08s ease-out, filter 0.08s ease-out;
+}
+.active-press:active {
+  transform: scale(0.97);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ขอบสายรุ้งนีออนแบบคมชัด ไม่มีแสงขอบฟุ้ง (Clean Neon Rainbow Border without outer box-shadow glow) */
+@keyframes neon-rainbow-border {
+  0% {
+    border-color: #f59e0b;
+  }
+  25% {
+    border-color: #f43f5e;
+  }
+  50% {
+    border-color: #ec4899;
+  }
+  75% {
+    border-color: #38bdf8;
+  }
+  100% {
+    border-color: #f59e0b;
+  }
+}
+
+/* ==================== Sweeping Light Beam (แบบดั้งเดิมที่เรียบหรูและนุ่มนวล) ==================== */
+@keyframes light-beam-sweep {
+  0% {
+    transform: translateX(-150%) skewX(-25deg);
+  }
+  25%, 100% {
+    transform: translateX(250%) skewX(-25deg);
+  }
+}
+
+.card-light-beam,
+.card-sweeping-beam-fx {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 50% !important;
+  height: 100% !important;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.05) 80%,
+    transparent 100%
+  ) !important;
+  animation: light-beam-sweep 3.2s infinite ease-in-out !important;
+  pointer-events: none !important;
+  z-index: 15 !important;
+}
+
+.card-highlight-premium {
+  position: relative !important;
+  overflow: hidden !important;
+  border-width: 2px !important;
+  border-style: solid !important;
+  box-shadow: none !important; /* เอาแสงขอบการ์ดออกตามที่ผู้ใช้สั่ง (Requirement 2) */
+  animation: neon-rainbow-border 3.6s infinite ease-in-out !important;
+}
+
+.card-highlight-premium::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.05) 80%,
+    transparent 100%
+  );
+  animation: light-beam-sweep 3.2s infinite ease-in-out;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* ==================== VIP Inspired Shimmer Sweep & Glint ==================== */
+/* ==================== KEYFRAMES ระยิบระยับ & กระพริบจาก vip_badge.php ==================== */
+@keyframes vipShimmerSweep {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes vipGlintBlink {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 1px rgba(255, 255, 255, 0.2)); }
+  50%      { filter: brightness(1.35) drop-shadow(0 0 6px var(--accent-color, rgba(245, 158, 11, 0.75))); }
+}
+
+@keyframes vipGoldSparkle {
+  0%, 100% { background-position: 0% 50%; filter: brightness(1) drop-shadow(0 0 2px rgba(245, 158, 11, 0.3)); }
+  45%      { filter: brightness(1.4) drop-shadow(0 0 8px rgba(250, 204, 21, 0.85)); }
+  50%      { background-position: 100% 50%; filter: brightness(0.95); }
+  55%      { filter: brightness(1.45) drop-shadow(0 0 10px rgba(251, 191, 36, 0.95)); }
+}
+
+@keyframes vipNeonPulse {
+  0%, 100% { background-position: 0% 50%; filter: drop-shadow(0 0 2px rgba(139, 92, 246, 0.3)); }
+  50%      { background-position: 100% 50%; filter: brightness(1.3) drop-shadow(0 0 9px rgba(6, 182, 212, 0.85)); }
+}
+
+@keyframes vipDiamondFlash {
+  0%   { background-position: 0% 50%; filter: brightness(1); }
+  25%  { filter: brightness(1.45) drop-shadow(0 0 8px rgba(56, 189, 248, 0.9)); }
+  50%  { background-position: 100% 50%; filter: brightness(1.1); }
+  75%  { filter: brightness(1.5) drop-shadow(0 0 10px rgba(236, 72, 153, 0.9)); }
+  100% { background-position: 0% 50%; filter: brightness(1); }
+}
+
+@keyframes vipCelestialGod {
+  0%   { background-position: 0% 50%; filter: brightness(1.1) drop-shadow(0 0 4px rgba(244, 63, 94, 0.6)); }
+  33%  { filter: brightness(1.5) drop-shadow(0 0 10px rgba(250, 204, 21, 0.95)); }
+  50%  { background-position: 100% 50%; }
+  66%  { filter: brightness(1.45) drop-shadow(0 0 10px rgba(56, 189, 248, 0.95)); }
+  100% { background-position: 0% 50%; filter: brightness(1.1) drop-shadow(0 0 4px rgba(168, 85, 247, 0.6)); }
+}
+
+@keyframes vipTwinkleStar {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  25% { transform: scale(1.25) rotate(-14deg); filter: drop-shadow(0 0 5px gold); }
+  50% { transform: scale(0.92) rotate(12deg); opacity: 0.85; }
+  75% { transform: scale(1.22) rotate(-8deg); filter: drop-shadow(0 0 8px #38bdf8); }
+}
+
+@keyframes vipHeartBeat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.3); filter: drop-shadow(0 0 7px #f43f5e); }
+  40% { transform: scale(0.95); }
+  60% { transform: scale(1.24); filter: drop-shadow(0 0 9px #ec4899); }
+}
+
+@keyframes vipElectricFlash {
+  0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+  35% { opacity: 0.8; transform: translateY(-2px) scale(1.22); filter: drop-shadow(0 0 9px #facc15); }
+  45% { opacity: 1; transform: translateY(1px) scale(0.95); }
+  55% { opacity: 0.9; transform: translateY(-2px) scale(1.28); filter: drop-shadow(0 0 11px #fb923c); }
+}
+
+.vip-ico-twinkle,
+.vip-ico-twink   { display: inline-block !important; animation: vipTwinkleStar 2s ease-in-out infinite !important; }
+.vip-ico-heart   { display: inline-block !important; animation: vipHeartBeat 1.6s ease-in-out infinite !important; }
+.vip-ico-flash   { display: inline-block !important; animation: vipElectricFlash 1.8s ease-in-out infinite !important; }
+.vip-ico-glow    { display: inline-block !important; animation: vipTwinkleStar 2.5s ease-in-out infinite !important; }
+
+/* 1. ชื่อร้าน (Shop Name VIP Gradient - ทองคำเปลวระยิบระยับ ขยับแสง Shimmer จาก vip_badge.php) */
+.vip-txt-store {
+  background: linear-gradient(110deg, #b45309 0%, #f59e0b 25%, #fef08a 50%, #ea580c 75%, #b45309 100%) !important;
+  background-size: 260% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipGoldSparkle 2.4s linear infinite, vipGlintBlink 2s ease-in-out infinite !important;
+  font-weight: 900 !important;
+  display: inline-block !important;
+}
+
+/* 2. สาขา (Branch Name VIP Badge & Pill - กรอบครามฟ้าพร้อมไอคอนหมุนวิบวับ) */
+.vip-branch-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 2.5px 9px !important;
+  border-radius: 9999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  background: rgba(2, 132, 199, 0.15) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.8) !important;
+  color: #38bdf8 !important;
+  box-shadow: 0 0 12px rgba(2, 132, 199, 0.35) !important;
+}
+
+.vip-txt-branch {
+  background: linear-gradient(110deg, #0284c7 0%, #38bdf8 30%, #e0f2fe 50%, #6366f1 70%, #0284c7 100%) !important;
+  background-size: 250% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipShimmerSweep 2.6s linear infinite, vipGlintBlink 2s ease-in-out infinite !important;
+  font-weight: 800 !important;
+  display: inline-block !important;
+}
+
+/* 3. กลุ่มชื่อเมนูที่ตั้งค่า ขายดี, โปรโมชั่น หรืออื่นๆ (VIP Menu Typography) */
+/* 3.1 ขายดี 🔥 (Best Seller / Hot) */
+.vip-txt-bestseller {
+  background: linear-gradient(110deg, #b45309 0%, #f59e0b 25%, #fef08a 50%, #ea580c 75%, #b45309 100%) !important;
+  background-size: 260% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipGoldSparkle 2.2s linear infinite !important;
+  font-weight: 800 !important;
+  display: inline-block !important;
+}
+
+/* 3.2 โปรโมชั่น ⚡ (Promotion / Flash Deal / Discount) */
+.vip-txt-promo {
+  background: linear-gradient(110deg, #e11d48 0%, #fb7185 30%, #fef08a 50%, #f43f5e 70%, #e11d48 100%) !important;
+  background-size: 260% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipDiamondFlash 2s linear infinite !important;
+  font-weight: 800 !important;
+  display: inline-block !important;
+}
+
+/* 3.3 สดชื่นมาก 🍑 (Refreshing / Fresh Fruit / Peach) */
+.vip-txt-fresh {
+  background: linear-gradient(110deg, #be185d 0%, #ec4899 30%, #fbcfe8 50%, #d946ef 70%, #be185d 100%) !important;
+  background-size: 260% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipShimmerSweep 2.5s linear infinite, vipGlintBlink 1.8s ease-in-out infinite !important;
+  font-weight: 800 !important;
+  display: inline-block !important;
+}
+
+/* 3.4 ซิกเนเจอร์ 👑 / พรีเมียม (Signature / Royal / Celestial) */
+.vip-txt-signature {
+  background: linear-gradient(110deg, #ff0055 0%, #ffaa00 20%, #ffffaa 40%, #00d2ff 60%, #9333ea 80%, #ff0055 100%) !important;
+  background-size: 350% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipCelestialGod 1.8s linear infinite !important;
+  font-weight: 900 !important;
+  display: inline-block !important;
+}
+
+/* 3.5 ป้ายอื่นๆ ที่ร้านตั้งเอง (Custom / General Featured - Theme Gradient) */
+.vip-txt-featured {
+  background: var(--accent-gradient, linear-gradient(110deg, #6d28d9 0%, #06b6d4 25%, #f5d0fe 50%, #3b82f6 75%, #6d28d9 100%)) !important;
+  background-size: 280% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipNeonPulse 2.2s linear infinite !important;
+  font-weight: 800 !important;
+  display: inline-block !important;
+}
+
+.vip-category-shimmer {
+  background: var(--accent-gradient, linear-gradient(110deg, #b45309 0%, #f59e0b 25%, #fef08a 50%, #ea580c 75%, #b45309 100%)) !important;
+  background-size: 260% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user explicitly requested VIP animated gradient text based on vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipShimmerSweep 2.8s linear infinite, vipGlintBlink 2.2s ease-in-out infinite !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.vip-category-pill {
+  border-color: var(--accent-color, #F59E0B) !important;
+  box-shadow: 0 0 14px var(--accent-color, rgba(245, 158, 11, 0.25)) !important;
+}
+
+/* ปุ่มเลื่อนซ้ายขวาหมวดหมู่ (< >) เปลี่ยนสีตามธีม */
+.vip-arrow-btn {
+  border-color: var(--accent-color, #F59E0B) !important;
+  color: var(--accent-color, #F59E0B) !important;
+  background-color: var(--bg-card, #ffffff) !important;
+  box-shadow: 0 0 10px var(--accent-color, rgba(245, 158, 11, 0.35)) !important;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+  cursor: pointer !important;
+  user-select: none !important;
+  touch-action: manipulation !important;
+}
+.vip-arrow-btn:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 16px var(--accent-color, rgba(245, 158, 11, 0.6)) !important;
+}
+.vip-arrow-btn:active {
+  transform: scale(0.9);
+}
+
+/* Badge Styles - Clean, crisp, and vibrant without blurry glowing halo/edge */
+.badge-glow-fire {
+  background: linear-gradient(135deg, #ea580c, #dc2626) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(254, 215, 170, 0.6) !important;
+  box-shadow: none !important;
+}
+
+.badge-glow-promo {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #0f172a !important;
+  font-weight: 900 !important;
+  border: 1px solid rgba(254, 240, 138, 0.8) !important;
+  box-shadow: none !important;
+}
+
+.badge-glow-fresh {
+  background: linear-gradient(135deg, #ec4899, #f43f5e) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(254, 205, 211, 0.6) !important;
+  box-shadow: none !important;
+}
+
+.badge-glow-royal {
+  background: linear-gradient(135deg, #7c3aed, #9333ea) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(233, 213, 255, 0.6) !important;
+  box-shadow: none !important;
+}
+
+.badge-glow-general,
+.badge-glow-premium {
+  background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(253, 230, 138, 0.6) !important;
+  box-shadow: none !important;
+}
+
+/* Backward-compatible text shimmer aliases */
+.text-shimmer-gold {
+  background: linear-gradient(110deg, #b45309 0%, #f59e0b 25%, #fef08a 50%, #ea580c 75%, #b45309 100%) !important;
+  background-size: 260% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipGoldSparkle 2.2s linear infinite !important;
+  font-weight: 800 !important;
+  display: inline-block !important;
+}
+.text-shimmer-peach {
+  background: linear-gradient(110deg, #be185d 0%, #ec4899 30%, #fbcfe8 50%, #d946ef 70%, #be185d 100%) !important;
+  background-size: 260% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipShimmerSweep 2.5s linear infinite, vipGlintBlink 1.8s ease-in-out infinite !important;
+  font-weight: 800 !important;
+  display: inline-block !important;
+}
+.text-shimmer-royal {
+  background: linear-gradient(110deg, #ff0055 0%, #ffaa00 20%, #ffffaa 40%, #00d2ff 60%, #9333ea 80%, #ff0055 100%) !important;
+  background-size: 350% 100% !important;
+  /* impeccable-disable-next-line gradient-text: user requested animated gradient text from vip_badge.php */
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: vipCelestialGod 1.8s linear infinite !important;
+  font-weight: 900 !important;
+  display: inline-block !important;
+}

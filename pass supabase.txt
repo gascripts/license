@@ -1,0 +1,19 @@
+https://gdzzfjxenldmzjmwmwci.supabase.co
+Project name :iampos
+pass:PNc4Sfi5riUVsxgq
+
+sb_publishable_rLZWG_aV4j3pkxfiuXqvmA_G1md9qmR
+postgresql://postgres:[YOUR-DATABASE-PASSWORD]@db.gdzzfjxenldmzjmwmwci.supabase.co:5432/postgres
+supabase login
+supabase init
+supabase link --project-ref gdzzfjxenldmzjmwmwci
+
+
+https://pnhtcxumapthwzawplzd.supabase.co
+sb_publishable_drd85mFJI26kn2hAnZf1Qw_QkRM2bdv
+postgresql://postgres:[YOUR-DATABASE-PASSWORD]@db.pnhtcxumapthwzawplzd.supabase.co:5432/postgres
+supabase login
+supabase init
+supabase link --project-ref pnhtcxumapthwzawplzd
+Project name:licensapp
+pass:5MHEdG2Y?hp6e&y
