@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import ModernLicensDashboard from './components/ModernLicensDashboard';
 import MasterAdminLoginGate from './components/MasterAdminLoginGate';
 import HrPayLicenseManager from './components/HrPayLicenseManager';
-import { AuthProvider } from './context/AuthContext';
+import { AppProvider } from './context/AppContext';
 
 export default function AppLicense() {
   const [hrPayModalOpen, setHrPayModalOpen] = useState(false);
 
   return (
-    <AuthProvider>
+    <AppProvider>
       <MasterAdminLoginGate>
         <div className="relative">
           <ModernLicensDashboard />
@@ -29,6 +29,6 @@ export default function AppLicense() {
           />
         </div>
       </MasterAdminLoginGate>
-    </AuthProvider>
+    </AppProvider>
   );
 }
