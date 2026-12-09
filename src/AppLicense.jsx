@@ -1,52 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import { MasterLoginGate } from './components/MasterLoginGate';
-import { ModernLicensDashboard } from './components/ModernLicensDashboard';
-import { getOwnerSession, onOwnerAuthStateChange, signOutOwner } from './services/ownerAuthService';
+import React, { useState } from 'react';
+import ModernLicensDashboard from './components/ModernLicensDashboard';
+import MasterAdminLoginGate from './components/MasterAdminLoginGate';
+import HrPayLicenseManager from './components/HrPayLicenseManager';
+import { AuthProvider } from './context/AuthContext';
 
 export default function AppLicense() {
-  const [session, setSession] = useState(null);
-  const [checking, setChecking] = useState(true);
+  const [hrPayModalOpen, setHrPayModalOpen] = useState(false);
 
-  useEffect(() => {
-    let alive = true;
+  return (
+    <AuthProvider>
+      <MasterAdminLoginGate>
+        <div className="relative">
+          <ModernLicensDashboard />
 
-    getOwnerSession()
-      .then((current) => {
-        if (alive) setSession(current);
-      })
-      .finally(() => {
-        if (alive) setChecking(false);
-      });
+          {/* Floating Quick-Access Button สำหรับจัดการคีย์ระบบ HRPay */}
+          <button
+            type="button"
+            onClick={() => setHrPayModalOpen(true)}
+            className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-xl border border-indigo-400/30 transition"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            จัดการคีย์ HRPay (SaaS)
+          </button>
 
-    const subscription = onOwnerAuthStateChange((nextSession) => {
-      if (alive) {
-        setSession(nextSession);
-        setChecking(false);
-      }
-    });
-
-    return () => {
-      alive = false;
-      subscription?.unsubscribe?.();
-    };
-  }, []);
-
-  const handleLogout = async () => {
-    await signOutOwner();
-    setSession(null);
-  };
-
-  if (checking) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 text-sm font-['Prompt',sans-serif]">
-        กำลังตรวจสอบสิทธิ์เจ้าของ...
-      </div>
-    );
-  }
-
-  if (!session) {
-    return <MasterLoginGate onAuthenticated={setSession} />;
-  }
-
-  return <ModernLicensDashboard session={session} onLogout={handleLogout} />;
+          <HrPayLicenseManager
+            isOpen={hrPayModalOpen}
+            onClose={() => setHrPayModalOpen(false)}
+          />
+        </div>
+      </MasterAdminLoginGate>
+    </AuthProvider>
+  );
 }
