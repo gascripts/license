@@ -1,117 +1,172 @@
-/**
- * ==============================================================================
- * GOOGLE APPS SCRIPT: UNIVERSAL LICENSE MANAGER & SUPABASE INTEGRATION
- * ==============================================================================
- * สคริปต์นี้ใช้สำหรับติดตั้งใน Google Apps Script (GAS)
- * เชื่อมโยง Google Sheets / GAS Web App เข้ากับ Supabase Master Licensing DB
- * 
- * ความสามารถ:
- * 1. ตรวจสอบ License Key และ Device ID จาก Google Sheets หรือ Web App
- * 2. บันทึกและดึงข้อมูลร้านค้าที่ซื้อระบบไปแบบ Real-time
- * 3. เป็น Webhook API รับข้อมูลการตรวจสอบจาก Domain อื่นๆ
- * ==============================================================================
- */
+// Google Apps Script License Master (Multi-Product: POS / HRPAY / TMS)
+// รองรับ product_code, max_employees, max_branches และ device binding
 
-// คอนฟิกค่าคอนเนกชัน Supabase Master DB (ระบุ URL และ Service Role Key หรือ Anon Key)
-const MASTER_CONFIG = {
-  SUPABASE_URL: 'https://YOUR_MASTER_PROJECT_ID.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR_MASTER_SUPABASE_ANON_KEY',
-  APP_CODE: 'pos_drink' // หรือชื่อโปรเจกต์อื่นๆ เช่น 'gas_sheet_pos'
-};
+const SHEET_LICENSES = 'License_Keys';
+const SHEET_DEVICES = 'License_Devices';
 
-/**
- * 1. ฟังก์ชันตรวจสอบ License Key (ใช้เรียกใน Google Sheets หรือใน Apps Script)
- * @param {string} licenseKey - Store Key ของร้าน เช่น 'NB-STORE-8891-VIPKEY'
- * @param {string} deviceId - รหัสประจำเครื่อง เช่น 'DEV-GAS-001'
- * @param {string} domain - โดเมนที่เรียกตรวจสอบ เช่น 'https://neon-boba-pos.web.app'
- * @return {object} ผลการตรวจสอบสถานะสิทธิ์
- */
-function verifyLicenseViaGas(licenseKey, deviceId, domain) {
-  const url = `${MASTER_CONFIG.SUPABASE_URL}/rest/v1/rpc/verify_license_v2`;
-  
-  const payload = {
-    p_app_code: MASTER_CONFIG.APP_CODE,
-    p_license_key: licenseKey,
-    p_device_id: deviceId || 'DEV-GAS-CLIENT',
-    p_request_domain: domain || 'google_apps_script',
-    p_client_type: 'gas_script',
-    p_device_name: 'Google Apps Script Automation'
-  };
-
-  const options = {
-    method: 'post',
-    contentType: 'application/json',
-    headers: {
-      'apikey': MASTER_CONFIG.SUPABASE_ANON_KEY,
-      'Authorization': `Bearer ${MASTER_CONFIG.SUPABASE_ANON_KEY}`
-    },
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  };
-
-  try {
-    const response = UrlFetchApp.fetch(url, options);
-    const statusCode = response.getResponseCode();
-    const result = JSON.parse(response.getContentText());
-
-    if (statusCode === 200) {
-      Logger.log(`[GAS License Check] สำเร็จ: ${JSON.stringify(result)}`);
-      return result;
-    } else {
-      Logger.log(`[GAS License Check] ผิดพลาด (${statusCode}): ${response.getContentText()}`);
-      return { valid: false, message: result.message || 'เกิดข้อผิดพลาดในการตรวจสอบ' };
-    }
-  } catch (error) {
-    Logger.log(`[GAS Error]: ${error.toString()}`);
-    return { valid: false, message: error.toString() };
-  }
-}
-
-/**
- * 2. ฟังก์ชันสูตรที่ใช้ใน Google Sheets ได้โดยตรง (Custom Spreadsheet Function)
- * ตัวอย่างการใช้งานในเซลล์: =CHECK_LICENSE("NB-STORE-8891-VIPKEY")
- */
-function CHECK_LICENSE(licenseKey) {
-  if (!licenseKey) return 'กรุณาระบุ License Key';
-  const result = verifyLicenseViaGas(licenseKey, 'GAS_SHEET_FORMULA', 'spreadsheet');
-  if (result.valid) {
-    return `✅ ใช้งานได้ (เหลือ ${result.days_left} วัน)`;
-  } else {
-    return `❌ ${result.message}`;
-  }
-}
-
-/**
- * 3. Web App Endpoint (doGet / doPost): ให้ระบบภายนอกหรือ Domain อื่น ยิงผ่าน GAS เข้า Supabase
- */
 function doGet(e) {
-  const params = e.parameter;
-  const key = params.key;
-  const devId = params.devId || 'DEV-WEB-APP';
-  const domain = params.domain || '';
-
-  if (!key) {
-    return ContentService.createTextOutput(JSON.stringify({
-      valid: false,
-      message: 'Missing key parameter'
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-
-  const result = verifyLicenseViaGas(key, devId, domain);
-  return ContentService.createTextOutput(JSON.stringify(result))
-    .setMimeType(ContentService.MimeType.JSON);
+  return handleRequest(e);
 }
 
 function doPost(e) {
+  return handleRequest(e);
+}
+
+function handleRequest(e) {
   try {
-    const data = JSON.parse(e.postData.contents);
-    const result = verifyLicenseViaGas(data.key, data.deviceId, data.domain);
-    return ContentService.createTextOutput(JSON.stringify(result))
-      .setMimeType(ContentService.MimeType.JSON);
+    let params = (e && e.parameter) ? Object.assign({}, e.parameter) : {};
+    if (e && e.postData && e.postData.contents) {
+      try {
+        const body = JSON.parse(e.postData.contents);
+        params = Object.assign(params, body);
+      } catch (err) {}
+    }
+
+    const action = String(params.action || 'verify').toLowerCase();
+    if (action === 'verify' || action === 'activate') {
+      return verifyOrActivateLicense(params);
+    }
+
+    return jsonResponse({ valid: false, error: 'UNKNOWN_ACTION', message: 'ไม่รองรับคำสั่ง: ' + action });
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({
-      valid: false,
-      error: err.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
+    return jsonResponse({ valid: false, error: 'SERVER_ERROR', message: String(err) });
   }
+}
+
+function verifyOrActivateLicense(params) {
+  const licenseKey = String(params.license_key || params.key || '').trim().toUpperCase();
+  const reqProduct = String(params.product_code || '').trim().toUpperCase();
+  const deviceId = String(params.device_id || 'DEFAULT_DEVICE').trim();
+  const deviceName = String(params.device_name || 'Web/Client').trim();
+
+  if (!licenseKey) {
+    return jsonResponse({ valid: false, error: 'MISSING_KEY', message: 'กรุณาระบุ License Key' });
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_LICENSES);
+  if (!sheet) {
+    return jsonResponse({ valid: false, error: 'MISSING_SHEET', message: 'ไม่พบชีต ' + SHEET_LICENSES });
+  }
+
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length < 2) {
+    return jsonResponse({ valid: false, error: 'NOT_FOUND', message: 'ไม่พบข้อมูล License Key ในระบบ' });
+  }
+
+  const headers = rows[0].map(h => String(h).trim().toLowerCase());
+  const idx = {
+    key: headers.indexOf('license_key'),
+    product: headers.indexOf('product_code'),
+    customer: headers.indexOf('customer_name'),
+    plan: headers.indexOf('plan'),
+    status: headers.indexOf('status'),
+    expires: headers.indexOf('expires_at'),
+    maxDevices: headers.indexOf('max_devices'),
+    maxEmployees: headers.indexOf('max_employees'),
+    maxBranches: headers.indexOf('max_branches'),
+  };
+
+  let foundRow = null;
+  for (let i = 1; i < rows.length; i++) {
+    const rowKey = String(rows[i][idx.key] || '').trim().toUpperCase();
+    if (rowKey === licenseKey) {
+      foundRow = rows[i];
+      break;
+    }
+  }
+
+  if (!foundRow) {
+    return jsonResponse({ valid: false, error: 'INVALID_KEY', message: 'ไม่พบ License Key นี้ในระบบ' });
+  }
+
+  const status = String(foundRow[idx.status] || 'ACTIVE').trim().toUpperCase();
+  if (status !== 'ACTIVE') {
+    return jsonResponse({ valid: false, error: 'SUSPENDED', message: 'License Key ถูกระงับการใช้งาน (' + status + ')' });
+  }
+
+  const productCode = idx.product >= 0 ? String(foundRow[idx.product] || 'POS').trim().toUpperCase() : 'POS';
+  if (reqProduct && productCode !== reqProduct) {
+    return jsonResponse({
+      valid: false,
+      error: 'WRONG_PRODUCT',
+      message: 'License Key นี้ออกให้สำหรับระบบ ' + productCode + ' (ไม่สามารถใช้กับ ' + reqProduct + ')'
+    });
+  }
+
+  const rawExpires = idx.expires >= 0 ? foundRow[idx.expires] : '';
+  let expiresIso = null;
+  if (rawExpires) {
+    const expDate = new Date(rawExpires);
+    if (!isNaN(expDate.getTime())) {
+      expiresIso = expDate.toISOString();
+      if (expDate.getTime() < Date.now()) {
+        return jsonResponse({ valid: false, error: 'EXPIRED', message: 'License Key หมดอายุแล้วเมื่อ ' + expDate.toLocaleDateString('th-TH') });
+      }
+    }
+  }
+
+  const maxDevices = idx.maxDevices >= 0 ? Number(foundRow[idx.maxDevices] || 1) : 1;
+  const maxEmployees = idx.maxEmployees >= 0 ? Number(foundRow[idx.maxEmployees] || 20) : 20;
+  const maxBranches = idx.maxBranches >= 0 ? Number(foundRow[idx.maxBranches] || 1) : 1;
+
+  // ตรวจสอบการผูก Device / Tenant
+  const deviceCheck = registerOrCheckDevice(ss, licenseKey, deviceId, deviceName, maxDevices);
+  if (!deviceCheck.allowed) {
+    return jsonResponse({
+      valid: false,
+      error: 'MAX_DEVICES_REACHED',
+      message: 'License Key นี้ถูกใช้งานครบจำนวนสูงสุดแล้ว (' + maxDevices + ' บริษัท/เครื่อง)'
+    });
+  }
+
+  return jsonResponse({
+    valid: true,
+    license_key: licenseKey,
+    product_code: productCode,
+    company_name: idx.customer >= 0 ? String(foundRow[idx.customer] || '') : '',
+    plan: idx.plan >= 0 ? String(foundRow[idx.plan] || 'PRO') : 'PRO',
+    status: 'ACTIVE',
+    expires_at: expiresIso,
+    limits: {
+      max_devices: maxDevices,
+      max_employees: maxEmployees,
+      max_branches: maxBranches
+    }
+  });
+}
+
+function registerOrCheckDevice(ss, licenseKey, deviceId, deviceName, maxDevices) {
+  let devSheet = ss.getSheetByName(SHEET_DEVICES);
+  if (!devSheet) {
+    devSheet = ss.insertSheet(SHEET_DEVICES);
+    devSheet.appendRow(['license_key', 'device_id', 'device_name', 'last_seen_at']);
+  }
+
+  const data = devSheet.getDataRange().getValues();
+  let count = 0;
+  for (let i = 1; i < data.length; i++) {
+    const k = String(data[i][0] || '').trim().toUpperCase();
+    const d = String(data[i][1] || '').trim();
+    if (k === licenseKey) {
+      if (d === deviceId) {
+        devSheet.getRange(i + 1, 4).setValue(new Date().toISOString());
+        return { allowed: true };
+      }
+      count++;
+    }
+  }
+
+  if (count >= maxDevices) {
+    return { allowed: false };
+  }
+
+  devSheet.appendRow([licenseKey, deviceId, deviceName, new Date().toISOString()]);
+  return { allowed: true };
+}
+
+function jsonResponse(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
 }
